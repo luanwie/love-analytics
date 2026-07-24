@@ -1,1 +1,2 @@
-.vercel\nnode_modules\ndata/chat.json\n
+.vercel\nnode_modules\ndata/chat.json\nnode_modules/
+data/chat.json
