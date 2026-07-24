@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💕 Luan & Bia - Love Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+:root {
+  --bg: #1a1018; --surface: #241520; --surface2: #301a28;
+  --rose: #f43f5e; --rose2: #fb7185; --rose3: #fecdd3;
+  --gold: #fbbf24; --peach: #fda4af; --purple: #c084fc;
+  --text: #fce7f3; --text2: #e5b8c7; --text3: #a85d78;
+  --gradient: linear-gradient(135deg, #f43f5e, #c084fc, #fbbf24);
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Inter', sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: var(--font-body); background: var(--bg); color: var(--text);
+  min-height: 100vh; overflow-x: hidden;
+}
+.banner {
+  position:relative; padding:80px 20px 60px; text-align:center;
+  background: linear-gradient(180deg, #301a28 0%, var(--bg) 100%); overflow:hidden; z-index:1;
+}
+.banner::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(244,63,94,.12) 0%, transparent 70%);
+  pointer-events:none;
+}
+.banner h1 {
+  font-family:var(--font-display); font-size:clamp(2.2rem,7vw,4.5rem); font-weight:800;
+  background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  letter-spacing:-0.02em; position:relative;
+}
+.banner .names { font-family:var(--font-display); font-size:1.3rem; margin-top:14px; color:var(--text2); }
+.banner .names .heart { color:var(--rose); -webkit-text-fill-color:var(--rose); }
+.banner p { color:var(--text2); font-size:1rem; margin-top:10px; max-width:480px; margin-left:auto; margin-right:auto; line-height:1.5; }
+.banner .periodo { margin-top:8px; color:var(--gold); font-family:var(--font-display); font-size:0.95rem; font-weight:600; }
+.container { max-width:1200px; margin:0 auto; padding:0 20px 60px; position:relative; z-index:1; }
+.hero-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:14px;
+  margin:-40px auto 40px; position:relative; z-index:2; max-width:900px; padding:0 20px;
+}
+.hero-card {
+  background:var(--surface); border:1px solid rgba(244,63,94,.12); border-radius:16px;
+  padding:18px 12px; text-align:center; transition:transform .2s, border-color .2s;
+}
+.hero-card:hover { transform:translateY(-4px); border-color:var(--rose); }
+.hero-card .num {
+  font-size:1.5rem; font-weight:800;
+  background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero-card .lbl { font-size:0.7rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.08em; margin-top:6px; font-weight:600; }
+.hero-card .sub { font-size:0.65rem; color:var(--text3); margin-top:2px; }
+.section { margin-bottom:36px; }
+.section-title { font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin-bottom:18px; display:flex; align-items:center; gap:10px; color:var(--rose3); }
+.grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(350px,1fr)); gap:18px; }
+.grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; }
+.card { background:var(--surface); border:1px solid rgba(244,63,94,.08); border-radius:16px; padding:22px; }
+.card h3 { font-family:var(--font-display); font-size:1rem; font-weight:600; color:var(--rose2); margin-bottom:14px; }
+.card canvas { max-height:280px; }
+.couple-row { display:flex; gap:16px; }
+.couple-col { flex:1; border-radius:14px; padding:20px; text-align:center; }
+.couple-col.bia { background:linear-gradient(135deg,rgba(244,63,94,.1),rgba(196,132,252,.06)); }
+.couple-col.luan { background:linear-gradient(135deg,rgba(192,132,252,.1),rgba(251,191,36,.06)); }
+.couple-col .cname { font-family:var(--font-display); font-size:1.2rem; font-weight:700; margin-bottom:6px; }
+.couple-col .cnum { font-size:1.8rem; font-weight:800; background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.couple-col .cdsc { font-size:0.75rem; color:var(--text3); margin-top:4px; }
+.center-col { display:flex; flex-direction:column; justify-content:center; align-items:center; }
+.fun-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; }
+.fun-fact { background:var(--surface); border:1px solid rgba(244,63,94,.08); border-radius:14px; padding:20px; text-align:center; transition:border-color .2s; }
+.fun-fact:hover { border-color:var(--rose); }
+.fun-fact .ficon { font-size:2rem; margin-bottom:6px; }
+.fun-fact .fnum {
+  font-size:1.5rem; font-weight:800;
+  background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  display:block; margin-bottom:4px;
+}
+.fun-fact p { color:var(--text2); font-size:0.8rem; line-height:1.5; font-weight:300; }
+.word-cloud { display:flex; flex-wrap:wrap; gap:8px 12px; justify-content:center; padding:20px 0; line-height:1.8; }
+.word-cloud span { display:inline-block; transition:transform .15s; cursor:default; }
+.word-cloud span:hover { transform:scale(1.15); }
+.ranking-list { list-style:none; }
+.ranking-item { display:flex; align-items:center; padding:8px 0; border-bottom:1px solid rgba(244,63,94,.05); }
+.ranking-item:last-child { border:none; }
+.rp { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.7rem; margin-right:10px; flex-shrink:0; }
+.r1 { background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#1a1018; }
+.r2 { background:linear-gradient(135deg,#94a3b8,#64748b); color:#1a1018; }
+.r3 { background:linear-gradient(135deg,#d97706,#92400e); color:#fff; }
+.rn { background:var(--surface2); color:var(--text3); }
+.rname { font-weight:600; flex:1; font-size:0.85rem; }
+.rval { color:var(--text3); font-size:0.78rem; font-weight:300; }
+.rbar { flex:0 0 70px; height:5px; background:var(--surface2); border-radius:3px; margin-left:10px; overflow:hidden; }
+.rbarfill { height:100%; border-radius:3px; background:var(--gradient); transition:width 1s ease; }
+.footer { text-align:center; padding:30px; color:var(--text3); font-size:0.78rem; border-top:1px solid rgba(244,63,94,.05); margin-top:20px; font-weight:300; }
+@media(max-width:640px) { .grid-2{grid-template-columns:1fr} .hero-grid{grid-template-columns:repeat(3,1fr)} .couple-row{flex-direction:column} }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <h1>💕 Love Analytics</h1>
+  <div class="names">Luan <span class="heart">❤️</span> Bia</div>
+  <p>3 anos e 8 meses de conversas, risadas, planos, surtos, "amor" e muito "kkkkk"</p>
+  <div class="periodo">✨ NOV 2022 — JUL 2026 ✨</div>
+</div>
+
+<div class="hero-grid" id="hero"></div>
+
+<div class="container">
+
+  <div class="section">
+    <h2 class="section-title"><span>💕</span> Nossa Historia em Numeros</h2>
+    <div class="grid-2">
+      <div class="card"><canvas id="monthChart"></canvas></div>
+      <div class="card"><canvas id="dayChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span>👫</span> Ele & Ela</h2>
+    <div class="couple-row" id="coupleCompare"></div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span>✨</span> Memorias & Curiosidades</h2>
+    <div class="fun-facts" id="funFacts"></div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span>💬</span> Palavras que Mais Dissemos</h2>
+    <div class="card"><div class="word-cloud" id="wordCloud"></div></div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span>⏰</span> Nossos Horarios</h2>
+    <div class="card"><canvas id="hourChart" style="height:200px;"></canvas></div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span>🏆</span> Nosso Ranking</h2>
+    <div class="grid-3" id="extraRankings"></div>
+  </div>
+
+  <div class="section">
+    <div class="card" id="specialDay" style="text-align:center;padding:30px;"></div>
+  </div>
+
+</div>
+
+<div class="footer">Feito com amor pelo Luan (com ajuda do Hermes) para a Bia 💕</div>
+
+<script>
+const S = {"total": 109370, "total_chars": 1594287, "total_words": 310612, "total_media": 16743, "days_span": 1347, "first_date": "15/11/2022", "last_date": "24/07/2026", "total_days": 1310, "avg_per_day": 83.5, "weekend_pct": 15.8, "msg_count": [["Bia", 55460], ["Luan Wiebusch", 53904], ["Luan Wiebusch | GHUST", 3], ["Dionisio", 2], ["Felipe", 1]], "top_words": [["kkkkkkkkkkkkk", 4025], ["vou", 2966], ["bom", 1486], ["tem", 1423], ["casa", 1250], ["mor", 1163], ["agr", 1128], ["dia", 1069], ["fazer", 1003], ["amo", 927], ["tava", 898], ["boa", 883], ["quer", 852], ["hoje", 837], ["ver", 824], ["deus", 777], ["sei", 776], ["pode", 761], ["acho", 718], ["dps", 703], ["voz", 687], ["ligação", 667], ["nem", 663], ["ainda", 658], ["quero", 650], ["vamos", 616], ["noite", 609], ["vem", 587], ["pai", 586], ["mãe", 583]], "day_stats": [["Segunda", 19366], ["Terça", 18222], ["Quarta", 18936], ["Quinta", 18417], ["Sexta", 17153], ["Sábado", 9765], ["Domingo", 7511]], "hours_activity": [1695, 433, 159, 40, 84, 44, 283, 1282, 2848, 4572, 6022, 7473, 7334, 5416, 6045, 5178, 6134, 9524, 9863, 7174, 7380, 7457, 7845, 5085], "month_labels": ["2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07"], "month_values": [3381, 4705, 6409, 4098, 4083, 2548, 3852, 4811, 3151, 4142, 3490, 3783, 4662, 2343, 1724, 2298, 2375, 2825, 2868, 2689, 2705, 3023, 2924, 2962, 2087, 2066, 2195, 1983, 1366, 1379, 1352, 1087, 1026, 905, 908, 985, 842, 920, 639, 512, 952, 1525, 1984, 1840, 966], "avg_length": [["Dionisio", 26.0], ["Luan Wiebusch | GHUST", 25.3], ["Luan Wiebusch", 19.1], ["Felipe", 17.0], ["Bia", 15.6]], "media_ranking": [["Bia", 10274], ["Luan Wiebusch", 6475]], "late_night": [["Luan Wiebusch", 1250], ["Bia", 1205]], "first_speak": [["Bia", 723], ["Luan Wiebusch", 587]], "last_speak": [["Luan Wiebusch", 758], ["Bia", 552]], "consecutive": [["Bia", 201], ["Luan Wiebusch", 49]], "days_active": [["Bia", 1270], ["Luan Wiebusch", 1264], ["Luan Wiebusch | GHUST", 2], ["Felipe", 1], ["Dionisio", 1]], "top_emoji": {"Luan Wiebusch": [["️", 178], ["❤", 166], ["🥰", 100], ["🏼", 97], ["🥹", 66]], "Bia": [["🏻", 376], ["🥰", 178], ["👍", 131], ["😭", 103], ["️", 101]]}, "most_active_day": ["2023-11-01", 624]};
+
+function r(v) { return v !== undefined ? v.toLocaleString() : '0'; }
+
+try {
+  const t = S.total;
+  const mc = S.month_labels;
+  const mv = S.month_values;
+  const mn = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const ds = S.day_stats;
+  const ha = S.hours_activity;
+  const tw = S.top_words || [];
+  
+  // Hero
+  document.getElementById('hero').innerHTML =
+    '<div class=hero-card><div class=num>'+r(t)+'</div><div class=lbl>Mensagens Trocadas</div><div class=sub>em '+S.total_days+' dias</div></div>'+
+    '<div class=hero-card><div class=num>'+(t/S.total_days).toFixed(1)+'</div><div class=lbl>Mensagens por Dia</div><div class=sub>amor nao para</div></div>'+
+    '<div class=hero-card><div class=num>'+(S.total_chars/1e6).toFixed(2)+'M</div><div class=lbl>Caracteres</div><div class=sub>de declaracoes</div></div>'+
+    '<div class=hero-card><div class=num>'+r(S.total_media)+'</div><div class=lbl>Midias</div><div class=sub>fotos, videos, audios</div></div>'+
+    '<div class=hero-card><div class=num>'+S.weekend_pct+'%</div><div class=lbl>Fim de Semana</div><div class=sub>quando mais falamos</div></div>'+
+    '<div class=hero-card><div class=num>'+S.days_span+'</div><div class=lbl>Dias de Amor</div><div class=sub>desde 15/11/2022</div></div>';
+
+  // Month chart
+  new Chart(document.getElementById('monthChart'), {
+    type:'line', data:{
+      labels: mc.map(function(m){var y=m.split('-');return mn[parseInt(y[1])-1]+'/'+y[0];}),
+      datasets:[{label:'Msgs',data:mv,borderColor:'#f43f5e',fill:true,backgroundColor:function(c){if(!c.chart.chartArea)return'rgba(244,63,94,.1)';var g=c.chart.ctx.createLinearGradient(0,c.chart.chartArea.top,0,c.chart.chartArea.bottom);g.addColorStop(0,'rgba(244,63,94,.2)');g.addColorStop(1,'rgba(244,63,94,0)');return g;},tension:.25,pointRadius:2,borderWidth:2}]
+    },options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(244,63,94,.06)'},ticks:{color:'#a85d78'}},x:{grid:{display:false},ticks:{color:'#a85d78',font:{size:9},maxTicksLimit:16}}}}
+  });
+
+  // Day chart
+  new Chart(document.getElementById('dayChart'), {
+    type:'bar', data:{
+      labels: ds.map(function(d){return d[0];}),
+      datasets:[{label:'Msgs',data:ds.map(function(d){return d[1];}),
+        backgroundColor:['#f43f5e88','#c084fc88','#fbbf2488','#fb718588','#a78bfa88','#fda4af88','#e879f988'],
+        borderColor:['#f43f5e','#c084fc','#fbbf24','#fb7185','#a78bfa','#fda4af','#e879f9'],
+        borderWidth:1,borderRadius:4}]
+    },options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(244,63,94,.06)'},ticks:{color:'#a85d78'}},x:{grid:{display:false},ticks:{color:'#fce7f3'}}}}
+  });
+
+  // Hour chart
+  new Chart(document.getElementById('hourChart'), {
+    type:'line', data:{
+      labels: ha.map(function(_,i){return String(i).padStart(2,'0')+'h';}),
+      datasets:[{label:'Msgs',data:ha,borderColor:'#c084fc',fill:true,
+        backgroundColor:function(c){if(!c.chart.chartArea)return'rgba(192,132,252,.1)';var g=c.chart.ctx.createLinearGradient(0,c.chart.chartArea.top,0,c.chart.chartArea.bottom);g.addColorStop(0,'rgba(192,132,252,.15)');g.addColorStop(1,'rgba(192,132,252,0)');return g;},
+        tension:.3,pointRadius:2,borderWidth:2}]
+    },options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(244,63,94,.06)'},ticks:{color:'#a85d78'}},x:{grid:{display:false},ticks:{color:'#a85d78',font:{size:9}}}}}
+  });
+
+  // Couple compare
+  var biaM = S.msg_count.find(function(p){return p[0]==='Bia';})||['Bia',0];
+  var luanM = S.msg_count.find(function(p){return p[0]==='Luan Wiebusch';})||['Luan',0];
+  var biaMedia = S.media_ranking.find(function(p){return p[0]==='Bia';})||['Bia',0];
+  var luanMedia = S.media_ranking.find(function(p){return p[0]==='Luan Wiebusch';})||['Luan',0];
+  var biaLate = S.late_night.find(function(p){return p[0]==='Bia';})||['Bia',0];
+  var luanLate = S.late_night.find(function(p){return p[0]==='Luan Wiebusch';})||['Luan',0];
+  var biaLen = S.avg_length.find(function(p){return p[0]==='Bia';})||['Bia',0];
+  var luanLen = S.avg_length.find(function(p){return p[0]==='Luan Wiebusch';})||['Luan',0];
+  var biaPct = (biaM[1]/t*100).toFixed(1);
+  var luanPct = (luanM[1]/t*100).toFixed(1);
+
+  document.getElementById('coupleCompare').innerHTML =
+    '<div class=couple-col bia><div class=cname>Bia</div><div class=cnum>'+r(biaM[1])+'</div><div class=cdsc>mensagens ('+biaPct+'%)</div><div style=margin-top:10px;padding-top:10px;border-top:1px solid rgba(244,63,94,.1);><div class=cdsc>📸 '+r(biaMedia[1])+' midias</div><div class=cdsc>🌙 '+r(biaLate[1])+' madrugada</div><div class=cdsc>📝 '+biaLen[1]+' chars/msg</div></div></div>'+
+    '<div class=couple-col center-col style=background:transparent;><div style=font-size:2.5rem;>💕</div><div style=color:var(--rose2);font-family:var(--font-display);font-size:1.1rem;>'+r(t)+' mensagens de amor</div><div style=color:var(--text3);font-size:0.75rem;margin-top:4px;>'+S.total_days+' dias conversando</div></div>'+
+    '<div class=couple-col luan><div class=cname>Luan</div><div class=cnum>'+r(luanM[1])+'</div><div class=cdsc>mensagens ('+luanPct+'%)</div><div style=margin-top:10px;padding-top:10px;border-top:1px solid rgba(192,132,252,.1);><div class=cdsc>📸 '+r(luanMedia[1])+' midias</div><div class=cdsc>🌙 '+r(luanLate[1])+' madrugada</div><div class=cdsc>📝 '+luanLen[1]+' chars/msg</div></div></div>';
+
+  // Fun facts
+  var ad = S.most_active_day;
+  var adDate = new Date(ad[0]+'T12:00:00');
+  var adStr = adDate.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+  var amoCount = tw.find(function(w){return w[0]==='amo';});
+  amoCount = amoCount ? amoCount[1] : 0;
+  
+  document.getElementById('funFacts').innerHTML =
+    '<div class=fun-fact><div class=ficon>💕</div><span class=fnum>'+r(amoCount)+'</span><p>vezes que dissemos <strong>"amo"</strong><br>O amor ta no ar</p></div>'+
+    '<div class=fun-fact><div class=ficon>🔢</div><span class=fnum>'+(t/S.total_days).toFixed(1)+'</span><p>mensagens por dia em media<br>Uma a cada '+(1440/(t/S.total_days)).toFixed(0)+' minutos<br>Papo de quem nao se cansa</p></div>'+
+    '<div class=fun-fact><div class=ficon>🔥</div><span class=fnum>'+r(ad[1])+'</span><p>mensagens em um unico dia<br><strong>'+adStr+'</strong><br>O dia que mais conversamos!</p></div>'+
+    '<div class=fun-fact><div class=ficon>📸</div><span class=fnum>'+r(S.total_media)+'</span><p>midias compartilhadas<br>'+(S.total_media/t*100).toFixed(1)+'% de tudo que mandamos</p></div>'+
+    '<div class=fun-fact><div class=ficon>🌙</div><span class=fnum>'+r(Math.max(biaLate[1],luanLate[1]))+'</span><p>msgs de madrugada de '+(biaLate[1]>luanLate[1]?'Bia':'Luan')+'<br>Conversa de quem nao quer<br>dormir sem dar boa noite</p></div>'+
+    '<div class=fun-fact><div class=ficon>💬</div><span class=fnum>'+(S.top_words.find(function(w){return w[0]==='mor';})||[0,0])[1]+'</span><p>vezes que chamamos de <strong>"amor"</strong><br>Carinho nao falta</p></div>'+
+    '<div class=fun-fact><div class=ficon>⚡</div><span class=fnum>'+S.weekend_pct+'%</span><p>das conversas no fim de semana<br>Porque a gente se guarda pro finde</p></div>'+
+    '<div class=fun-fact><div class=ficon>📖</div><span class=fnum>'+(S.total_chars/50000).toFixed(0)+'</span><p>livros de 50 mil caracteres<br>que poderiamos ter escrito<br>com tudo que conversamos</p></div>';
+
+  // Special day
+  document.getElementById('specialDay').innerHTML =
+    '<div style=font-size:0.8rem;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.1em;>Nosso Dia Mais Intenso</div>'+
+    '<div style=font-size:3.5rem;font-weight:900;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:var(--font-display);>'+r(ad[1])+'</div>'+
+    '<div style=font-size:1.1rem;color:var(--text2);margin-top:4px;font-family:var(--font-display);>'+adStr+'</div>'+
+    '<div style=font-size:0.8rem;color:var(--text3);margin-top:8px;>'+(ad[1]/24).toFixed(0)+' msgs/hora • '+(ad[1]/1440).toFixed(1)+' por minuto</div>'+
+    '<div style=font-size:0.75rem;color:var(--text3);margin-top:4px;>Nesse dia a gente nao parou de conversar um minuto 💕</div>';
+
+  // Word cloud
+  var cloud = document.getElementById('wordCloud');
+  var mw = tw.length>0 ? tw[0][1] : 1;
+  var wc = ['#f43f5e','#c084fc','#fbbf24','#fb7185','#fda4af','#a78bfa','#e879f9','#2dd4bf'];
+  tw.forEach(function(w){
+    var s = document.createElement('span');
+    s.textContent = w[0];
+    s.style.fontSize = (0.7+(w[1]/mw)*2)+'rem';
+    s.style.fontWeight = w[1]>mw*0.5 ? '700' : '400';
+    s.style.color = wc[Math.floor(Math.random()*wc.length)];
+    cloud.appendChild(s);
+  });
+
+  // Extra rankings
+  var colors = ['#f43f5e','#c084fc','#fbbf24','#fb7185','#fda4af','#a78bfa'];
+  function rr(data, suffix, limit) {
+    limit = limit||8; suffix = suffix||'';
+    if(!data||data.length===0) return '<li style=color:var(--text3);padding:10px;font-size:0.8rem;>Sem dados</li>';
+    var max = data[0][1];
+    var html = '';
+    for(var i=0;i<Math.min(limit,data.length);i++) {
+      var w = (data[i][1]/max*100).toFixed(1);
+      var cls = i===0?'r1':i===1?'r2':i===2?'r3':'rn';
+      var cc = i<3 ? '' : 'style=background:'+colors[i%colors.length]+';';
+      html += '<li class=ranking-item><div class="rp '+cls+'">'+(i+1)+'</div><div class=rname>'+data[i][0]+'</div><div class=rval>'+r(data[i][1])+' '+suffix+'</div><div class=rbar><div class=rbarfill style="width:'+w+'%"></div></div></li>';
+    }
+    return html;
+  }
+
+  document.getElementById('extraRankings').innerHTML =
+    '<div class=card><h3>📸 Midias</h3><ul class=ranking-list>'+rr(S.media_ranking,'midias')+'</ul></div>'+
+    '<div class=card><h3>🌙 Madrugada (0h-5h)</h3><ul class=ranking-list>'+rr(S.late_night,'msgs')+'</ul></div>'+
+    '<div class=card><h3>📝 Textao (chars/msg)</h3><ul class=ranking-list>'+rr(S.avg_length,'chars')+'</ul></div>'+
+    '<div class=card><h3>☀️ Acorda e Fala</h3><ul class=ranking-list>'+rr(S.first_speak,'dias')+'</ul></div>'+
+    '<div class=card><h3>🌙 Da Boa Noite</h3><ul class=ranking-list>'+rr(S.last_speak,'dias')+'</ul></div>'+
+    '<div class=card><h3>⚡ Seguidinha</h3><ul class=ranking-list>'+rr(S.consecutive,'seguidas')+'</ul></div>';
+
+} catch(e) {
+  document.body.innerHTML = '<div style=padding:40px;text-align:center;color:#f87171;>Erro: '+e.message+'</div>';
+}
+</script>
+</body>
+</html>
